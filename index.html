@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>GMR — Global Market Radar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #141c30;
+      --panel-soft: #10182a;
+      --line: #26334d;
+      --muted: #91a0ba;
+      --text: #edf3ff;
+      --green: #27d69b;
+      --red: #ff657a;
+      --yellow: #f5c66b;
+      --blue: #77aaff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 Arial, sans-serif;
+    }
+
+    header {
+      padding: 19px 16px 15px;
+      background: var(--panel-soft);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner, main, footer {
+      width: min(100%, 1040px);
+      margin: 0 auto;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .02em; }
+    h2 { margin: 0; font-size: 16px; }
+    p { margin: 0; }
+    .sub, .muted, .small { color: var(--muted); }
+    .small { font-size: 12px; }
+    .header-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+    .demo-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border: 1px solid #8b692e;
+      border-radius: 8px;
+      background: #302714;
+      color: #ffdc91;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    main { padding: 14px 15px 22px; }
+    .section-title { margin: 19px 0 10px; font-size: 16px; }
+    .section-title:first-child { margin-top: 3px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .symbol { color: #b8c7e2; font-size: 13px; font-weight: 700; }
+    .price { margin: 9px 0 3px; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #26334d;
+      color: #d4def0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .025em;
+    }
+    .status.fresh { background: #12392f; color: var(--green); }
+    .status.stale { background: #3a2d18; color: var(--yellow); }
+    .status.error { background: #3c202a; color: var(--red); }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .wait { color: var(--yellow); }
+    .quote-meta { display: grid; gap: 3px; margin-top: 8px; overflow-wrap: anywhere; }
+    .error-text { margin-top: 7px; color: #ff9aaa; overflow-wrap: anywhere; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 11px;
+    }
+
+    label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+    input, select, button {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0c1425;
+      color: var(--text);
+      font: inherit;
+    }
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    button {
+      margin-top: 10px;
+      border: 0;
+      background: #2458a8;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #2c68c2; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .button-secondary { width: auto; min-height: 34px; margin: 0; padding: 6px 10px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 19px 0 10px;
+    }
+    .section-heading .section-title { margin: 0; }
+
+    .analysis-result { margin-top: 14px; }
+    .signal { margin: 7px 0; font-size: 21px; font-weight: 700; }
+    .reason-list { display: grid; gap: 5px; margin: 10px 0; }
+    .notice { padding: 10px 11px; border-radius: 8px; background: #10182a; }
+    .comparison { margin-top: 12px; white-space: pre-line; }
+    .comparison b { color: var(--text); }
+    hr { margin: 13px 0; border: 0; border-top: 1px solid var(--line); }
+
+    footer {
+      padding: 8px 15px 22px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      header { padding-inline: 20px; }
+    }
+
+    @media (max-width: 380px) {
+      .form-row { grid-template-columns: 1fr; }
+      h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>🌐 GLOBAL MARKET RADAR</h1>
+      <div class="sub">GMR v0.1 · Global data + MIFX comparison</div>
+      <div class="header-status">
+        <div class="small" id="updated" role="status" aria-live="polite">Menyiapkan koneksi data...</div>
+        <button class="button-secondary" id="demoToggle" type="button" aria-pressed="false">Aktifkan demo</button>
+      </div>
+      <div id="demoBanner" class="demo-banner" role="status" hidden>
+        DEMO MODE — SIMULASI, BUKAN DATA PASAR LIVE. Harga dan candle tidak berasal dari Biquote.
+        Perbandingan MIFX dinonaktifkan.
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="markets-title">
+      <div class="section-heading">
+        <h2 class="section-title" id="markets-title">Market Watch</h2>
+        <button class="button-secondary" id="refresh" type="button">Perbarui</button>
+      </div>
+      <div class="grid" id="markets" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="analysis-title">
+      <h2 class="section-title" id="analysis-title">Radar Analisis</h2>
+      <div class="card">
+        <div class="form-row">
+          <div>
+            <label for="asset">Instrumen analisis</label>
+            <select id="asset">
+              <option value="XAUUSD">Gold / XAUUSD</option>
+              <option value="EURUSD">EUR/USD</option>
+              <option value="BTCUSD">Bitcoin / BTCUSD</option>
+            </select>
+          </div>
+          <div>
+            <label for="tf">Timeframe</label>
+            <select id="tf">
+              <option value="15m">M15</option>
+              <option value="1h" selected>H1</option>
+              <option value="4h">H4</option>
+            </select>
+          </div>
+        </div>
+        <div id="analysis" class="analysis-result" aria-live="polite">
+          <span class="status">Menunggu data candle</span>
+        </div>
+        <button id="analyze" type="button">Analisis ulang</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="mifx-title">
+      <h2 class="section-title" id="mifx-title">Pembanding Harga MIFX</h2>
+      <div class="card">
+        <p class="small">Masukkan harga yang terlihat di aplikasi MIFX. Nilai tersimpan di browser ini.</p>
+        <div class="form-row">
+          <div>
+            <label for="mifxAsset">Instrumen</label>
+            <select id="mifxAsset">
+              <option value="XAUUSD">XAUUSD</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="BTCUSD">BTCUSD</option>
+            </select>
+          </div>
+          <div>
+            <label for="mifxPrice">Harga MIFX</label>
+            <input id="mifxPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="Contoh: 4300.50">
+          </div>
+        </div>
+        <button id="saveMifx" type="button">Simpan pembanding</button>
+        <div id="comparison" class="small comparison" aria-live="polite">Belum ada harga MIFX yang dimasukkan.</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="intelligence-title">
+      <h2 class="section-title" id="intelligence-title">Global Intelligence</h2>
+      <div class="card">
+        <div class="signal">Radar berita: tahap berikutnya</div>
+        <div class="small">Modul berita global, kalender ekonomi, sentimen, dan deteksi anomali akan ditambahkan setelah mesin harga dan tren lolos pengujian.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Data global: Biquote API · Harga indikatif, bukan harga resmi MIFX.
+    Sinyal teknikal sederhana untuk riset, bukan jaminan arah harga atau instruksi transaksi.
+    Jika data terlambat, tidak lengkap, atau pasar tutup, GMR mengutamakan WAIT.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const API = "https://biquote.io/api";
+    const ASSETS = ["XAUUSD", "EURUSD", "BTCUSD"];
+    const MAX_QUOTE_AGE_SECONDS = 300;
+    const REFRESH_INTERVAL_MS = 30000;
+    const TIMEFRAME_MS = { "15m": 15 * 60 * 1000, "1h": 60 * 60 * 1000, "4h": 4 * 60 * 60 * 1000 };
+    const quotes = Object.create(null);
+    const quoteErrors = Object.create(null);
+    const quoteLoading = Object.create(null);
+    let analysisRequestId = 0;
+    let demoMode = false;
+    let storageError = "";
+    let savedMifx = loadSavedMifx();
+
+    const el = id => document.getElementById(id);
+
+    function loadSavedMifx() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("gmr_mifx") || "{}");
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (error) {
+        storageError = `Penyimpanan browser tidak dapat dibaca: ${error instanceof Error ? error.message : String(error)}`;
+        return {};
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function finiteNumber(value) {
+      if (value === null || value === undefined || String(value).trim() === "") return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function positiveNumber(value) {
+      const number = finiteNumber(value);
+      return number !== null && number > 0 ? number : null;
+    }
+
+    function requestErrorMessage(error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return error?.name === "TypeError"
+        ? `${message} (browser tidak dapat membedakan masalah koneksi, DNS, TLS, atau CORS)`
+        : message;
+    }
+
+    function fmt(value) {
+      const number = finiteNumber(value);
+      return number === null
+        ? "—"
+        : number.toLocaleString("en-US", { maximumFractionDigits: 8 });
+    }
+
+    function parseTimestamp(value) {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        const date = new Date(value < 1e12 ? value * 1000 : value);
+        return Number.isFinite(date.getTime()) ? date : null;
+      }
+      if (typeof value !== "string" || !value.trim()) return null;
+
+      const text = value.trim();
+      if (/^\d+(\.\d+)?$/.test(text)) {
+        const number = Number(text);
+        const date = new Date(number < 1e12 ? number * 1000 : number);
+        return Number.isFinite(date.getTime()) ? date : null;
+      }
+
+      const milliseconds = Date.parse(text);
+      return Number.isFinite(milliseconds) ? new Date(milliseconds) : null;
+    }
+
+    function getQuotePrice(quote) {
+      const mid = positiveNumber(quote?.mid);
+      if (mid !== null) return mid;
+
+      const bid = positiveNumber(quote?.bid);
+      const ask = positiveNumber(quote?.ask);
+      return bid !== null && ask !== null ? (bid + ask) / 2 : null;
+    }
+
+    function quoteHealth(quote) {
+      if (!quote || typeof quote !== "object") {
+        return { fresh: false, reason: "Quote tidak tersedia.", timestamp: null, source: "tidak tersedia" };
+      }
+
+      const timestamp = parseTimestamp(quote.timestamp);
+      const source = typeof quote.source === "string" && quote.source.trim()
+        ? quote.source.trim()
+        : "tidak tersedia";
+      let reason = "";
+
+      if (typeof quote.stale !== "boolean") {
+        reason = "Flag stale quote tidak valid atau tidak tersedia.";
+      } else if (quote.stale) {
+        reason = "API menandai quote sebagai stale.";
+      } else if (!timestamp) {
+        reason = "Timestamp quote tidak valid atau tidak tersedia.";
+      } else if (source === "tidak tersedia") {
+        reason = "Sumber quote tidak tersedia.";
+      } else if (typeof quote.marketState !== "string" || !quote.marketState.trim()) {
+        reason = "Status market tidak tersedia.";
+      } else {
+        const age = (Date.now() - timestamp.getTime()) / 1000;
+        const reportedAge = finiteNumber(quote.quoteAgeSeconds);
+        if (age < 0 || age > MAX_QUOTE_AGE_SECONDS) {
+          reason = "Timestamp quote di luar batas kesegaran 5 menit.";
+        } else if (reportedAge === null || reportedAge < 0 || reportedAge > MAX_QUOTE_AGE_SECONDS) {
+          reason = "Umur quote tidak valid atau melebihi 5 menit.";
+        } else if (/stale|delay|unavailable|disconnected|error|closed/i.test(quote.marketState)) {
+          reason = `Status market: ${quote.marketState}.`;
+        } else if (getQuotePrice(quote) === null) {
+          reason = "Harga quote tidak valid.";
+        }
+      }
+
+      return { fresh: reason === "", reason, timestamp, source };
+    }
+
+    function demoQuote(symbol) {
+      const examples = {
+        XAUUSD: { price: 123.45, direction: "SIMULASI", change: 0.6 },
+        EURUSD: { price: 1.2345, direction: "SIMULASI", change: -0.2 },
+        BTCUSD: { price: 12345.67, direction: "SIMULASI", change: 0.1 }
+      };
+      return examples[symbol];
+    }
+
+    function marketCard(symbol) {
+      const title = `<div class="symbol">${escapeHtml(symbol)}</div>`;
+      if (demoMode) {
+        const example = demoQuote(symbol);
+        return `<article class="card">${title}
+          <div class="price">${fmt(example.price)}</div>
+          <span class="status stale">DEMO · BUKAN LIVE</span>
+          <div class="small" style="margin-top:7px">Angka ilustrasi, bukan harga atau timestamp pasar.</div>
+          <div class="quote-meta small"><div>Sumber: simulasi lokal</div></div></article>`;
+      }
+
+      const quote = quotes[symbol];
+
+      if (!quote) {
+        const loading = quoteLoading[symbol];
+        const message = quoteErrors[symbol]
+          ? `<div class="error-text">Error API: ${escapeHtml(quoteErrors[symbol])}</div>`
+          : `<div class="small">${loading ? "Mengambil data..." : "Quote tidak tersedia."}</div>`;
+        return `<article class="card">${title}<div class="price">—</div>
+          <span class="status ${loading ? "" : "error"}">${loading ? "MENGAMBIL DATA" : "DATA UNAVAILABLE"}</span>
+          ${message}</article>`;
+      }
+
+      const health = quoteHealth(quote);
+      const timestamp = health.timestamp ? health.timestamp.toLocaleString("id-ID") : "tidak tersedia";
+      if (!health.fresh) {
+        return `<article class="card">${title}<div class="price">—</div>
+          <span class="status stale">DATA UNAVAILABLE</span>
+          <div class="error-text">${escapeHtml(health.reason)}</div>
+          <div class="quote-meta small">
+            <div>Waktu quote: ${escapeHtml(timestamp)}</div>
+            <div>Sumber: ${escapeHtml(health.source)}</div>
+          </div></article>`;
+      }
+
+      const direction = String(quote.direction || "—");
+      const directionClass = direction === "UP" ? "up" : direction === "DOWN" ? "down" : "muted";
+      const change = finiteNumber(quote.dayDiffPercent);
+      const bid = positiveNumber(quote.bid);
+      const ask = positiveNumber(quote.ask);
+      return `<article class="card">${title}
+        <div class="price">${fmt(getQuotePrice(quote))}</div>
+        <div class="${directionClass}">${escapeHtml(direction)}${change === null ? "" : ` ${change.toFixed(2)}%`}</div>
+        <div class="small">Bid ${fmt(bid)} · Ask ${fmt(ask)}</div>
+        <div style="margin-top:9px"><span class="status fresh">${escapeHtml(quote.marketState || "TERHUBUNG")}</span></div>
+        <div class="quote-meta small">
+          <div>Waktu quote: ${escapeHtml(timestamp)}</div>
+          <div>Sumber: ${escapeHtml(health.source)}</div>
+        </div></article>`;
+    }
+
+    function renderMarkets() {
+      el("markets").innerHTML = ASSETS.map(marketCard).join("");
+    }
+
+    async function fetchJson(url) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`);
+        }
+        const data = await response.json();
+        if (data && typeof data === "object" && data.error) {
+          const message = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
+          throw new Error(`Biquote API: ${message}`);
+        }
+        return data;
+      } catch (error) {
+        if (error?.name === "AbortError") throw new Error("Permintaan API melewati batas waktu 12 detik.");
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function refreshQuotes() {
+      if (demoMode) {
+        renderMarkets();
+        showComparison();
+        el("updated").textContent = "Mode demo aktif · tidak menggunakan data live";
+        return;
+      }
+
+      for (const symbol of ASSETS) {
+        quotes[symbol] = null;
+        quoteErrors[symbol] = "";
+        quoteLoading[symbol] = true;
+      }
+      renderMarkets();
+      showComparison();
+
+      await Promise.all(ASSETS.map(async symbol => {
+        try {
+          const data = await fetchJson(`${API}/${encodeURIComponent(symbol)}?allowStale=true`);
+          if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("Format respons quote tidak valid.");
+          }
+          quotes[symbol] = data;
+        } catch (error) {
+          quoteErrors[symbol] = requestErrorMessage(error);
+        } finally {
+          quoteLoading[symbol] = false;
+        }
+      }));
+
+      renderMarkets();
+      const unavailable = ASSETS.filter(symbol => !quoteHealth(quotes[symbol]).fresh).length;
+      el("updated").textContent = unavailable === ASSETS.length
+        ? `Live API tidak tersedia · ${new Date().toLocaleString("id-ID")} · demo mode opsional`
+        : `Pembaruan terakhir: ${new Date().toLocaleString("id-ID")} · ${unavailable} data tidak tersedia`;
+      showComparison();
+    }
+
+    function ema(values, period) {
+      const multiplier = 2 / (period + 1);
+      let result = values[0];
+      for (let index = 1; index < values.length; index += 1) {
+        result = values[index] * multiplier + result * (1 - multiplier);
+      }
+      return result;
+    }
+
+    function createDemoBars(symbol, interval) {
+      const profiles = {
+        XAUUSD: { base: 100, drift: 0.12, wave: 0.8 },
+        EURUSD: { base: 100, drift: -0.08, wave: 0.7 },
+        BTCUSD: { base: 100, drift: 0.005, wave: 1.2 }
+      };
+      const profile = profiles[symbol];
+      const intervalMs = TIMEFRAME_MS[interval];
+      const now = Date.now();
+      return Array.from({ length: 80 }, (_, index) => ({
+        close: profile.base + profile.drift * index + Math.sin(index * 0.61) * profile.wave,
+        openTime: now - (80 - index) * intervalMs,
+        isOpen: false,
+        backfilled: false
+      }));
+    }
+
+    function showAnalysisError(message) {
+      el("analysis").innerHTML =
+        `<span class="status stale">WAIT · DATA BELUM MEMADAI</span><p class="small error-text">${escapeHtml(message)}</p>`;
+    }
+
+    async function analyze() {
+      const requestId = ++analysisRequestId;
+      const symbol = el("asset").value;
+      const interval = el("tf").value;
+      const box = el("analysis");
+      box.innerHTML = '<span class="status">Mengambil candle...</span>';
+
+      try {
+        const data = demoMode
+          ? { bars: createDemoBars(symbol, interval) }
+          : await fetchJson(`${API}/${encodeURIComponent(symbol)}/ohlc?interval=${encodeURIComponent(interval)}&limit=100`);
+        if (requestId !== analysisRequestId) return;
+        if (!data || !Array.isArray(data.bars)) throw new Error("Format respons candle tidak valid.");
+
+        const bars = data.bars
+          .filter(bar => bar && bar.isOpen === false && bar.backfilled === false)
+          .map(bar => ({ ...bar, close: finiteNumber(bar.close), time: parseTimestamp(bar.openTime) }))
+          .filter(bar => bar.close !== null && bar.close > 0 && bar.time)
+          .sort((a, b) => a.time - b.time);
+
+        if (bars.length < 55) throw new Error("Data candle tertutup belum cukup (minimal 55).");
+        const lastBar = bars[bars.length - 1];
+        const intervalMs = TIMEFRAME_MS[interval];
+        const candleAge = Date.now() - (lastBar.time.getTime() + intervalMs);
+        if (!demoMode && (candleAge < -intervalMs || candleAge > intervalMs * 2)) {
+          throw new Error("Candle terakhir sudah terlambat atau timestamp tidak valid.");
+        }
+
+        const closes = bars.map(bar => bar.close);
+        const recent = closes.slice(-60);
+        const fast = ema(recent, 20);
+        const slow = ema(recent, 50);
+        const last = closes[closes.length - 1];
+        const previous = closes[closes.length - 6];
+        const momentum = last - previous;
+        const bullish = fast > slow && last > fast && momentum > 0;
+        const bearish = fast < slow && last < fast && momentum < 0;
+        const signal = bullish ? "BUY BIAS" : bearish ? "SELL BIAS" : "WAIT";
+        const signalClass = bullish ? "up" : bearish ? "down" : "wait";
+        const signalLabel = demoMode ? `DEMO · ${signal}` : signal;
+
+        box.innerHTML = `
+          <div class="small">${escapeHtml(symbol)} · ${escapeHtml(interval.toUpperCase())} · ${bars.length} candle tertutup</div>
+          ${demoMode ? '<div class="status stale">SIMULASI — BUKAN SINYAL PASAR LIVE</div>' : ""}
+          <div class="signal ${signalClass}">${signalLabel}</div>
+          <div class="small">Aturan: tren EMA, posisi harga, dan momentum harus searah.</div>
+          <hr>
+          <div class="reason-list small">
+            <div>EMA 20: ${fmt(fast)}</div>
+            <div>EMA 50: ${fmt(slow)}</div>
+            <div>Harga candle terakhir: ${fmt(last)}</div>
+            <div>Perubahan 5 candle: ${fmt(momentum)}</div>
+          </div>
+          <hr>
+          <div class="small">${demoMode
+            ? "Candle dan nilai indikator di atas dibuat untuk demo; tidak memakai waktu atau harga pasar."
+            : `Candle terakhir: ${lastBar.time.toLocaleString("id-ID")} (waktu lokal). Bias tren, bukan titik entry.`}</div>`;
+      } catch (error) {
+        if (requestId !== analysisRequestId) return;
+        showAnalysisError(requestErrorMessage(error));
+      }
+    }
+
+    function showComparison() {
+      const symbol = el("mifxAsset").value;
+      const quote = quotes[symbol];
+      const health = quoteHealth(quote);
+      const timestamp = health.timestamp ? health.timestamp.toLocaleString("id-ID") : "tidak tersedia";
+      const details = `Waktu quote: ${timestamp}\nSumber: ${health.source}`;
+      const storageNote = storageError ? `\n${storageError}` : "";
+      const box = el("comparison");
+      box.classList.add("small");
+
+      if (demoMode) {
+        box.textContent =
+          `DEMO MODE — COMPARISON DISABLED\nSimulasi bukan harga global live.\n${details}${storageNote}`;
+        return;
+      }
+
+      if (!health.fresh) {
+        const error = quoteErrors[symbol] ? `\nError API: ${quoteErrors[symbol]}` : "";
+        box.textContent = `DATA STALE — COMPARISON DISABLED\n${health.reason}\n${details}${error}${storageNote}`;
+        return;
+      }
+
+      const globalPrice = getQuotePrice(quote);
+      const mifxPrice = positiveNumber(savedMifx[symbol]);
+      if (globalPrice === null) {
+        box.textContent = `DATA STALE — COMPARISON DISABLED\nHarga global tidak valid.\n${details}${storageNote}`;
+        return;
+      }
+      if (mifxPrice === null) {
+        box.textContent = `Masukkan harga MIFX untuk membandingkan.\n${details}${storageNote}`;
+        return;
+      }
+
+      box.textContent =
+        `MIFX: ${fmt(mifxPrice)} · Global: ${fmt(globalPrice)}\n` +
+        `Selisih MIFX − Global: ${fmt(mifxPrice - globalPrice)}\n${details}${storageNote}`;
+    }
+
+    function toggleDemoMode() {
+      demoMode = !demoMode;
+      el("demoToggle").setAttribute("aria-pressed", String(demoMode));
+      el("demoToggle").textContent = demoMode ? "Kembali ke data live" : "Aktifkan demo";
+      el("demoBanner").hidden = !demoMode;
+
+      if (demoMode) {
+        el("updated").textContent = "Mode demo aktif · tidak menggunakan data live";
+        renderMarkets();
+        showComparison();
+        analyze();
+      } else {
+        refreshQuotes();
+        analyze();
+      }
+    }
+
+    el("saveMifx").addEventListener("click", () => {
+      const symbol = el("mifxAsset").value;
+      const input = el("mifxPrice");
+      const price = input.valueAsNumber;
+      if (!input.validity.valid || !Number.isFinite(price) || price <= 0) {
+        alert("Masukkan harga MIFX positif yang valid.");
+        return;
+      }
+
+      savedMifx[symbol] = price;
+      try {
+        localStorage.setItem("gmr_mifx", JSON.stringify(savedMifx));
+      } catch (error) {
+        storageError = `Harga hanya tersimpan selama halaman terbuka: ${error instanceof Error ? error.message : String(error)}`;
+      }
+      showComparison();
+    });
+
+    el("mifxAsset").addEventListener("change", showComparison);
+    el("analyze").addEventListener("click", analyze);
+    el("asset").addEventListener("change", analyze);
+    el("tf").addEventListener("change", analyze);
+    el("refresh").addEventListener("click", refreshQuotes);
+    el("demoToggle").addEventListener("click", toggleDemoMode);
+
+    renderMarkets();
+    refreshQuotes();
+    analyze();
+    setInterval(refreshQuotes, REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
